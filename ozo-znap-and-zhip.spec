@@ -5,7 +5,7 @@ Summary:   Pull ZFS snapshots from remote hosts with zfs send and receive over S
 BuildArch: noarch
 
 License:   GPL-2.0-only
-URL:       https://github.com/onezeroone-dev/ozo-znap-and-zhip
+URL:       https://github.com/onezeroone-dev/OZO-Znap-and-Zhip
 Source0:   %{name}-%{version}.tar.gz
 
 Requires:  bash

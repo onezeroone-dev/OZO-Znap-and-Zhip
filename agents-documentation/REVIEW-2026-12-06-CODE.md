@@ -237,7 +237,7 @@ and failed there (see "Evidence" at the end).
 
 ## Outside this repo (not changed)
 
-- `~/Git/Orchestrator/ozo-rpmbuild/SPECS/ozo-znap-and-zhip.spec` is the 1.0.0
+- `~/Git/Orchestrator/OZO-RPMBuild/SPECS/ozo-znap-and-zhip.spec` is the 1.0.0
   spec; it must be replaced with this one when 1.0.1 is released.
 
 ## Evidence

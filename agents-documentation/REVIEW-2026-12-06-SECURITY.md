@@ -17,7 +17,7 @@ unless another file is named.
   directory. **Verified.**
 - Ran: `git log --all -p` grep for passwords, tokens and private keys: nothing.
   gitleaks isn't installed.
-- Ran: `gh api repos/onezeroone-dev/ozo-znap-and-zhip/private-vulnerability-reporting`:
+- Ran: `gh api repos/onezeroone-dev/OZO-Znap-and-Zhip/private-vulnerability-reporting`:
   `false`. The repo is public and has no `SECURITY.md`.
 - Not checked: behaviour against real OpenZFS (no ZFS VM); OpenZFS CVEs (the
   version comes from the distribution or zfs-release and isn't pinned here).

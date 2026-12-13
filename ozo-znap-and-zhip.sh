@@ -4,7 +4,7 @@
 # Description: This script automates the use of zfs send|receive to take and ship snapshots of ZFS file systems over SSH and performs snapshot maintenance. It also provides a means of creating ZFS filesystems on source systems and performing an origin (initial) snapshot that serves as the basis for all future incremental snapshots.
 # Usage      : /usr/sbin/ozo-znap-and-zhip.sh
 # Author     : Andy Lievertz <alievertz@onezeroone.dev>
-# Link       : https://github.com/onezeroone-dev/ozo-znap-and-zhip/blob/main/README.md
+# Link       : https://github.com/onezeroone-dev/OZO-Znap-and-Zhip/blob/main/README.md
 # Copyright  : Copyright (C) 2023-2026 Andy Lievertz
 # License    : GNU General Public License, version 2 only (GPL-2.0-only). This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License version 2 as published by the Free Software Foundation. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the LICENSE file or https://www.gnu.org/licenses/old-licenses/gpl-2.0.html for details.
 # SPDX-License-Identifier: GPL-2.0-only

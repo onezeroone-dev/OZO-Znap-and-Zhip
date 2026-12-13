@@ -126,7 +126,7 @@ All of the "Pitfalls and fixes" below were confirmed and fixed in 2.0.0 (then nu
   `OZO_RPMBUILD_TOPDIR=<scratch dir> OZO_RPMBUILD_NOSIGN=1 bash ozo-rpmbuild.sh`
   builds unsigned in a scratch tree. The script always passes
   `--define "_topdir <tree>"` (default `/srv/rpmbuild`, which is also what the
-  build hosts' `~/.rpmmacros` sets, from `ozo-rpmbuild/.rpmmacros`), creates
+  build hosts' `~/.rpmmacros` sets, from `OZO-RPMBuild/.rpmmacros`), creates
   `SOURCES` and `SPECS` if missing, finds its files next to itself, and names
   the RPM it signs with `rpm -E %{?dist}`. Only the exact value `1` skips
   signing. With neither variable set (the build hosts) it lints, builds the
@@ -144,7 +144,7 @@ All of the "Pitfalls and fixes" below were confirmed and fixed in 2.0.0 (then nu
   ozo-znap-and-zhip.rpmlintrc`, plus `--ignore-unused-rpmlintrc` when rpmlint
   2.x offers it), and the spec has `%defattr(-,root,root,0755)`.
   **Verified** by the unit tests and lab builds; not run on the real hosts.
-- The spec is duplicated, identically, in `~/Git/Orchestrator/ozo-rpmbuild/SPECS/`.
+- The spec is duplicated, identically, in `~/Git/Orchestrator/OZO-RPMBuild/SPECS/`.
   Keep both in step. **Verified**: `diff` on 2026-12-04.
 - Workstation tooling: `shellcheck`, `bats`, `rpmlint`, `rpmbuild` and Docker
   are not on the Git Bash PATH, and WSL Debian 13 (trixie) has none of them

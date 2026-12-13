@@ -13,7 +13,7 @@ Done in a first pass on 2026-12-04; results in `../KNOWLEDGE.md`.
 
 1. Read `README.md`, `ozo-znap-and-zhip.sh`, the spec, the cron file, the
    example config, `ozo-rpmbuild.sh`, `CHANGELOG.md`, `LICENSE`. Done.
-2. Compare the spec with `ozo-rpmbuild/SPECS/ozo-znap-and-zhip.spec`. Done:
+2. Compare the spec with `OZO-RPMBuild/SPECS/ozo-znap-and-zhip.spec`. Done:
    identical.
 3. Still to do: read zfs-receive(8), zfs-list(8), zfs-send(8) and zfs-allow(8)
    on openzfs.github.io to settle the `-e` naming, default sort order and
@@ -139,7 +139,7 @@ Proposal:
 
 ### 4.2 Package tests
 
-Build the RPM and run install, upgrade (from the 1.0.0 RPM in `ozo-rpmbuild`)
+Build the RPM and run install, upgrade (from the 1.0.0 RPM in `OZO-RPMBuild`)
 and remove in throwaway AlmaLinux 9 and 10 containers or VMs; `rpmlint` the
 spec and the built RPM; check that a modified cron file survives upgrade.
 

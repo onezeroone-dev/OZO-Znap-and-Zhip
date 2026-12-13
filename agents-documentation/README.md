@@ -26,7 +26,7 @@ Approved plans are kept in [plans/](plans/), named
 - [../README.md](../README.md): installation, configuration variables, cron and SSH setup.
 - [../CHANGELOG.md](../CHANGELOG.md): release history (1.0.0 only).
 - [../ozo-znap-and-zhip.sh](../ozo-znap-and-zhip.sh): the script itself (installed to `/usr/sbin`).
-- [../ozo-znap-and-zhip.spec](../ozo-znap-and-zhip.spec): RPM spec; an identical copy lives in the `ozo-rpmbuild` repo under `SPECS/`.
+- [../ozo-znap-and-zhip.spec](../ozo-znap-and-zhip.spec): RPM spec; an identical copy lives in the `OZO-RPMBuild` repo under `SPECS/`.
 - [../ozo-znap-and-zhip-host.conf.example](../ozo-znap-and-zhip-host.conf.example): per-source job template.
 - [../ozo-znap-and-zhip](../ozo-znap-and-zhip): the `/etc/cron.d` file.
 - [../ozo-rpmbuild.sh](../ozo-rpmbuild.sh): packs the tarball, lints, builds and signs the RPM on a build host.
