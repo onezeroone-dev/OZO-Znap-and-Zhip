@@ -2,6 +2,14 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-12 (repo rename)
+
+Agents: the consultant (orchestrator-f4).
+- Repo renamed on GitHub and locally from `ozo-znap-and-zhip` to `OZO-Znap-and-Zhip` (the human's
+  mixed-case naming standard, `claude/knowledge/github-repo-settings.md`).
+- Updated repo URLs and repo-name mentions; package, script and log-tag names
+  stay lowercase. Bats suite not run; see STATUS, Done but unverified.
+
 ## 2026-12-07 (release 2.0.1)
 
 Agents: the consultant (merge-release).

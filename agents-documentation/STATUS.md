@@ -1,6 +1,6 @@
 # Status: resume here
 
-Last handoff: 2026-12-07
+Last handoff: 2026-12-12
 
 Version **2.0.0** was released on 2026-12-07 ([v2.0.0](https://github.com/onezeroone-dev/OZO-Znap-and-Zhip/releases/tag/v2.0.0); PR #2, 966b4c8). It
 was prepared as 1.0.1; the human renumbered it 2.0.0 on 2026-12-07 (D7) to
@@ -58,6 +58,13 @@ None. The RPM build waits on the human (step 1).
 
 ## Done but unverified
 
+- **2026-12-12, repo rename (unverified by bats):** the GitHub repo is now `OZO-Znap-and-Zhip`
+  (was `ozo-znap-and-zhip`); the spec `URL:` field, script header links and
+  agents-documentation now use the new name. Package, script, command and
+  log-tag names are unchanged. Checked in WSL AlmaLinux-10: `bash -n` and
+  ShellCheck pass (only the existing SC1091 note), spec URL reads back. The
+  bats unit suite was not run (the lab VM was being reinstalled): run it on
+  `ozo-lab-alma10` before the next release.
 - `ozo-rpmbuild.sh` on the real EL9 and EL10 build hosts, including signing
   (lab builds used `OZO_RPMBUILD_NOSIGN=1`).
 - RPM upgrade on EL9 (no EL9 machine with ZFS; EL10 only).
