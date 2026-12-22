@@ -1,7 +1,17 @@
+ozo-znap-and-zhip (2.1.0) trixie; urgency=medium
+
+  * First Debian package to be published.
+  * Licence changed to the GNU General Public License, version 3 only
+    (GPL-3.0-only); earlier releases keep GPL-2.0-only.
+  * The script's behaviour and its configuration are unchanged.
+
+ -- One Zero One Repository Manager <repositories@onezeroone.dev>  Tue, 22 Dec 2026 12:00:00 +0000
+
 ozo-znap-and-zhip (2.0.1) trixie; urgency=medium
 
-  * First Debian package, installing the same files, modes and
-    configuration files as the 2.0.1 RPM.
+  * Debian packaging added (built for testing, never published),
+    installing the same files, modes and configuration files as the 2.0.1
+    RPM.
   * 2.0.1 changed only the RPM packaging (documentation directory modes).
   * 2.0.0: snapshot retention fixed on the source and the target (the
     first run after upgrading prunes the backlog; see CHANGELOG.md);

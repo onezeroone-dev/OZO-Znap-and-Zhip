@@ -14,7 +14,9 @@ All of the "Pitfalls and fixes" below were confirmed and fixed in 2.0.0 (then nu
 - **Tests (2026-12-06).** Unit tests, no ZFS or network, any user:
   `bats tests/unit` (needs `bats`, `bats-support`, `bats-assert`,
   `shellcheck`, `python3`; includes shellcheck as a test and the
-  `ozo-rpmbuild.json` check; 76 tests since 2026-12-21, when the 15
+  `ozo-rpmbuild.json` check; 81 tests since 2026-12-22, when
+  `ozo-debbuild-json.bats` (5 tests) came in, **Verified** 81/81, 0 skips, on
+  ozo-lab-alma10 on 2026-12-22 with the 2.1.0 changes; 76 tests from 2026-12-21, when the 15
   `ozo-rpmbuild.bats` tests, the shellcheck test of `ozo-rpmbuild.sh` and the
   build stubs went to the central OZO-RPMBuild script; 91 tests from 2.0.1,
   **Verified** 91/91 on ozo-lab-alma10, 2026-12-07).
@@ -178,6 +180,10 @@ All of the "Pitfalls and fixes" below were confirmed and fixed in 2.0.0 (then nu
 
 ## Architecture and key facts
 
+- Licence: GPL-3.0-only from 2.1.0 (LICENSE is the unmodified GPL-3.0 text,
+  sha256 `3972dc97...6986`; spec `License: GPL-3.0-only`; `debian/copyright`
+  `License: GPL-3`, the DEP-5 short name for version 3 only, pointing to
+  `/usr/share/common-licenses/GPL-3`). Releases up to 2.0.1 are GPL-2.0-only.
 - Pull model: runs on the backup _target_ as root from `/etc/cron.d/ozo-znap-and-zhip`
   daily at 05:00, and drives each _source_ over SSH. Sources hold no
   credentials for the target. **Verified**: cron file, script.

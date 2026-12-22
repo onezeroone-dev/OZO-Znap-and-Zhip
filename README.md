@@ -4,10 +4,10 @@ OZO Znap and Zhip backs up ZFS volumes (zvols) from one or more _source_ (produc
 
 The script runs with no arguments, usually from cron. Each run reads the configuration files in `/etc/ozo-znap-and-zhip.conf.d` and runs one job per valid file. The first job for a source ships a full _origin_ snapshot; every later job ships only the changes since the newest snapshot that the source and the target have in common (an incremental snapshot). If the source zvol doesn't exist yet and the script connects as `root`, the script creates it.
 
-It's written for system administrators who run ZFS on Enterprise Linux.
+It's written for system administrators who run ZFS on Enterprise Linux or Debian 13.
 
 ## Prerequisites
-* A _target_ system running AlmaLinux, Red Hat Enterprise Linux or Rocky Linux 9 or 10, or Debian 13 once its package is published (see [Installation](#installation)), with ZFS, the SSH client and a ZFS pool (zpool) to hold the received snapshots.
+* A _target_ system running AlmaLinux, Red Hat Enterprise Linux or Rocky Linux 9 or 10, or Debian 13 from version 2.1.0 (see [Installation](#installation)), with ZFS, the SSH client and a ZFS pool (zpool) to hold the received snapshots.
 * One or more _source_ systems with ZFS and a zpool that holds, or will hold, the zvol to back up. Any Linux with ZFS and an SSH server can be a source.
 
 ## Installation
@@ -49,7 +49,7 @@ dnf -y install ozo-znap-and-zhip
 Nothing checks the release package before it runs as `root`, so checking the key's fingerprint afterwards can't undo a tampered package. Use the verified installation on any host you care about.
 
 ### Debian 13 "trixie" (DEB)
-> **Coming soon.** The One Zero One Debian repository isn't published yet, so these steps don't work today. They show how installing will work once it is.
+> **Debian packages start with version 2.1.0.** If `curl` or `apt-get` below reports that the key, the repository or `ozo-znap-and-zhip` can't be found, the Debian package hasn't been uploaded yet; the RPM above is available now.
 
 Run these steps as `root`. The package depends on `zfsutils-linux`, which is in Debian's `contrib` component, so Debian's own sources must include `contrib` before you start: add it to each `Components:` line of `/etc/apt/sources.list.d/debian.sources` (for example `Components: main contrib`), or after `main` on each line of `/etc/apt/sources.list` on systems that use that file. ZFS also needs its kernel module: if it isn't installed yet, install `zfs-dkms` and the headers for your kernel after the `apt-get update` below (`apt-get install linux-headers-amd64 zfs-dkms` on amd64).
 
@@ -475,7 +475,7 @@ python3 /path/to/OZO-DEBBuild/ozo-debbuild.py --clone-dir . --topdir /var/tmp/de
 ## License
 Copyright (C) 2023-2026 Andy Lievertz.
 
-This script is free software, released under the [GNU General Public License, version 2 only (GPL-2.0-only)](LICENSE). It comes with no warranty, to the extent permitted by law; see sections 11 and 12 of the licence.
+This script is free software, released under the [GNU General Public License, version 3 only (GPL-3.0-only)](LICENSE). It comes with no warranty, to the extent permitted by law; see sections 15 and 16 of the licence.
 
 ## Trademarks
 ZFS and OpenZFS are trademarks of their respective owners. Red Hat and Red Hat Enterprise Linux are trademarks of Red Hat, LLC, registered in the United States and other countries. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Rocky Linux is a trademark of The Rocky Enterprise Software Foundation. Debian is a registered trademark owned by Software in the Public Interest, Inc. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. Anthropic, Claude and Claude Code are trademarks of Anthropic PBC. This project isn't affiliated with, sponsored by or endorsed by any of these organisations; their names are used only to identify the software that the script works with or was built with.

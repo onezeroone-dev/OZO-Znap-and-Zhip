@@ -2,6 +2,12 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-22 (2.1.0 prepared: GPL-3.0-only, version bump)
+
+Agents: Linny.
+- Licence switch to GPL-3.0-only (LICENSE, script header and SPDX, spec, debian/copyright `GPL-3`, README, agents-documentation README); version 2.1.0 in spec, script, debian/changelog and CHANGELOG.md.
+- ozo-lab-alma10: unit 81/81; RPM package test 37/37 (EL10 host); EL9 container build exit 0; Debian package test 46/46 with and without `OZO_DEBBUILD_PY`. EL9 rpmlint warns `invalid-license GPL-3.0-only`, no filter. Not committed.
+
 ## 2026-12-22 (Debian 13 package: tests and documentation)
 
 Agents: Linny.
