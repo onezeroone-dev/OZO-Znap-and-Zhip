@@ -2,6 +2,13 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-22 (Debian 13 package: tests and documentation)
+
+Agents: Linny.
+- New `tests/unit/ozo-debbuild-json.bats` (5 tests, each fails on a mutation) and the opt-in Debian package test `tests/package/deb-package-test.sh` (podman, `debian:13`, lintian with no E or W).
+- README: Debian 13 install section (key fingerprint checked before anything is trusted; marked "coming", the APT repository isn't live), test commands; CHANGELOG Unreleased line.
+- Ran on ozo-lab-alma10: unit 81/81; Debian package test 46/46, both with and without `OZO_DEBBUILD_PY`. Not committed; the consultant commits.
+
 ## 2026-12-19 (README credit: Claude only)
 
 Agents: the consultant, Commela (README edit), Lawra (wording review).

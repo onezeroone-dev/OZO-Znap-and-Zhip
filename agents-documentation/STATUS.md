@@ -1,6 +1,6 @@
 # Status: resume here
 
-Last handoff: 2026-12-21
+Last handoff: 2026-12-21 (Debian package tests added 2026-12-22)
 
 Version **2.0.0** was released on 2026-12-07 ([v2.0.0](https://github.com/onezeroone-dev/OZO-Znap-and-Zhip/releases/tag/v2.0.0); PR #2, 966b4c8). It
 was prepared as 1.0.1; the human renumbered it 2.0.0 on 2026-12-07 (D7) to
@@ -19,6 +19,16 @@ package test now needs `OZO_RPMBUILD_PY` set to the path of
 on a clean `main` level with `origin/main`. **Merge order:** `main` must
 carry `ozo-rpmbuild.json` before the central script can build it; no
 release is needed for that, so it can ride along with the next one.
+
+**2026-12-22, Debian 13 package (Linny):** `debian/` and `ozo-debbuild.json`
+(committed 2026-12-21) now have tests: `tests/unit/ozo-debbuild-json.bats`
+(unit suite 81/81 on ozo-lab-alma10) and the opt-in Debian package test
+`OZO_ZZ_PACKAGE_TEST=1 bash tests/package/deb-package-test.sh` (46/46 in a `debian:13` container, with and without
+`OZO_DEBBUILD_PY`). README has a Debian 13 install section (marked "coming":
+the APT repository at `https://repositories.onezeroone.dev/deb` isn't live
+yet) and the new test commands; CHANGELOG has an Unreleased line. Needs Debian's `contrib` (zfsutils-linux). Details:
+KNOWLEDGE.md, "Building the DEB". **Merge order:** `main` needs `debian/`
+and `ozo-debbuild.json` before `ozo-debbuild.py` can build a signed package.
 
 - **2026-12-06 cycle (D2, D3):** review, first test suite, every confirmed
   bug and PaulBlart's security items fixed; pruning works as documented

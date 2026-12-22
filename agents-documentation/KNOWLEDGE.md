@@ -138,9 +138,34 @@ All of the "Pitfalls and fixes" below were confirmed and fixed in 2.0.0 (then nu
   unsigned: `python3 <OZO-RPMBuild>/ozo-rpmbuild.py --clone-dir . --topdir
   <scratch> --no-sign` (the tarball comes from the working tree). Signing on
   the real build hosts: not run.
+- **Building the DEB (since 2026-12-22):** `debian/` (native `3.0 (native)`,
+  arch `all`, version = the spec's `Version:`, distribution `trixie`) plus
+  `ozo-debbuild.json` (only key `files`: what is copied beside `debian/`).
+  Built by the central `ozo-debbuild.py` in the private OZO-DEBBuild
+  repository: signed on the DEBBuild host with `--clone-dir DIR --suite
+  trixie|trixie-test`; unsigned test build, as a non-root user on Debian 13,
+  `python3 <OZO-DEBBuild>/ozo-debbuild.py --clone-dir . --topdir <scratch>
+  --no-sign`. `tests/unit/ozo-debbuild-json.bats` (5 tests, needs python3)
+  checks the JSON (tracked regular files, none under `debian/`), that the
+  changelog's top entry has the spec's name and version and distribution
+  `trixie`, `3.0 (native)`, and `debian/rules` 100755 in git (the file's
+  mode in a copy with no `.git`); each test **Verified** to fail on a
+  mutation, 2026-12-22. Package test, on a podman host such as
+  ozo-lab-alma10: `OZO_ZZ_PACKAGE_TEST=1 [OZO_DEBBUILD_PY=<OZO-DEBBuild>/ozo-debbuild.py] bash
+  tests/package/deb-package-test.sh`. It builds in a throwaway `debian:13` container as `ozotest-zz-deb`,
+  requires `lintian --fail-on error,warning` to pass with no E or W tags,
+  installs with `--no-install-recommends`, checks modes, owners and
+  conffiles, then remove, reinstall and purge. Debian's `contrib` is turned on in the container (`zfsutils-linux`); the installed script is run once against an `.invalid` host (exit 1; no journal in the container, so the log line isn't checked). Mutations (lintian overrides removed, `chmod 0750` dropped from `debian/rules`) fail 5 checks. Without `OZO_DEBBUILD_PY` it
+  stages the JSON's files and `debian/` and runs `dpkg-buildpackage` itself,
+  and says so; a set but missing path fails. The container needs
+  `build-essential` (dpkg-checkbuilddeps requires it). **Verified** 2026-12-22
+  on ozo-lab-alma10 (podman, `debian:13`): 46/46 with ozo-debbuild.py (the
+  in-progress, then uncommitted copy in OZO-DEBBuild) and 46/46 without it.
+  The APT repository isn't live yet. Debian packaging pitfalls:
+  [linux-pitfalls.md, "Debian packages"](../../claude/knowledge/linux-pitfalls.md).
 - Target platform: AlmaLinux, RHEL and Rocky Linux 9 and 10, installed from the
   One Zero One repository (`dnf -y install ozo-znap-and-zhip`). Debian packaging
-  is "PENDING". **Verified**: README.
+  was "PENDING" until 2026-12-22 (see "Building the DEB"). **Verified**: README.
 - Build: see "Building the RPM" above. Until 2026-12-21 this repo had its own
   `ozo-rpmbuild.sh` (2.0.0: EL release and dist tag from `rpm -E`, 1.0.0
   hard-coded `OSRELE=10`; 2.0.1: built RPM linted with

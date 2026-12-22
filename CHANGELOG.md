@@ -1,5 +1,9 @@
 # OZO Znap and Zhip Change Log
 
+## Unreleased
+
+Package: Debian 13 (trixie) package added.
+
 ## 2.0.1 (2026-12-07)
 
 Package only: the documentation and licence directories

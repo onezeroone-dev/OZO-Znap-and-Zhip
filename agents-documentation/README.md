@@ -39,7 +39,7 @@ anyone new. Commela builds the credits in the repo's root README from this
 list, so keep it accurate and don't remove past contributors.
 
 - Claude (consultant): onboarding setup and coordination
-- Linny: Senior Server Engineer; onboarding plan, M2 code review, test suite and the 2.0.0 fixes; 2.0.1 packaging fix
+- Linny: Senior Server Engineer; onboarding plan, M2 code review, test suite and the 2.0.0 fixes; 2.0.1 packaging fix; Debian 13 packaging and its tests (2026-12-21, 2026-12-22)
 - PaulBlart: security review (2026-12-06); review of the unprivileged-source setup (2026-12-07)
 - Lawra: licensing review (2026-12-06)
 - Commela: comments, README, SECURITY.md and credits (2026-12-06); documentation pass (2026-12-07)
