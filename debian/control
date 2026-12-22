@@ -1,0 +1,21 @@
+Source: ozo-znap-and-zhip
+Section: contrib/admin
+Priority: optional
+Maintainer: One Zero One Repository Manager <repositories@onezeroone.dev>
+Rules-Requires-Root: no
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Homepage: https://github.com/onezeroone-dev/OZO-Znap-and-Zhip
+
+Package: ozo-znap-and-zhip
+Architecture: all
+Depends: ${misc:Depends},
+         cron | cron-daemon,
+         openssh-client,
+         zfsutils-linux,
+Description: Pull ZFS snapshots from remote hosts with zfs send and receive over SSH
+ This script automates the use of zfs send|receive to take and ship
+ snapshots of ZFS file systems over SSH and performs snapshot maintenance.
+ It also provides a means of creating ZFS filesystems on source systems and
+ performing an origin (initial) snapshot that serves as the basis for all
+ future incremental snapshots.

@@ -2,6 +2,43 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-22 (2.1.0 prepared: GPL-3.0-only, version bump)
+
+Agents: Linny.
+- Licence switch to GPL-3.0-only (LICENSE, script header and SPDX, spec, debian/copyright `GPL-3`, README, agents-documentation README); version 2.1.0 in spec, script, debian/changelog and CHANGELOG.md.
+- ozo-lab-alma10: unit 81/81; RPM package test 37/37 (EL10 host); EL9 container build exit 0; Debian package test 46/46 with and without `OZO_DEBBUILD_PY`. EL9 rpmlint warns `invalid-license GPL-3.0-only`, no filter. Not committed.
+
+## 2026-12-22 (Debian 13 package: tests and documentation)
+
+Agents: Linny.
+- New `tests/unit/ozo-debbuild-json.bats` (5 tests, each fails on a mutation) and the opt-in Debian package test `tests/package/deb-package-test.sh` (podman, `debian:13`, lintian with no E or W).
+- README: Debian 13 install section (key fingerprint checked before anything is trusted; marked "coming", the APT repository isn't live), test commands; CHANGELOG Unreleased line.
+- Ran on ozo-lab-alma10: unit 81/81; Debian package test 46/46, both with and without `OZO_DEBBUILD_PY`. Not committed; the consultant commits.
+
+## 2026-12-19 (README credit: Claude only)
+
+Agents: the consultant, Commela (README edit), Lawra (wording review).
+- Acknowledgements in the root README now credits Claude (Anthropic) and Claude Code only,
+  not individual agents (the human's decision; wording rules in Orchestrator
+  `claude/agents/commela.md`). Contributors below stays the internal record.
+- Documentation only; no tests run. Before a release, check the credit's versions
+  ("Version N was" versus "and later") still match.
+
+## 2026-12-12 (repo rename)
+
+Agents: the consultant (orchestrator-f4).
+- Repo renamed on GitHub and locally from `ozo-znap-and-zhip` to `OZO-Znap-and-Zhip` (the human's
+  mixed-case naming standard, `claude/knowledge/github-repo-settings.md`).
+- Updated repo URLs and repo-name mentions; package, script and log-tag names
+  stay lowercase. Bats suite not run; see STATUS, Done but unverified.
+
+## 2026-12-07 (release 2.0.1)
+
+Agents: the consultant (merge-release).
+
+- Squash-merged PR #3 into `main` (790ef40) and released [v2.0.1](https://github.com/onezeroone-dev/OZO-Znap-and-Zhip/releases/tag/v2.0.1), approved by the human. `development` rebuilt from the new `main`.
+- Next: the human builds and publishes the RPMs (STATUS step 0).
+
 ## 2026-12-07 (2.0.1: doc-directory modes)
 
 Agents: the consultant (coordination, handoff), Linny (fix, built-RPM lint, regression test), Commela (wording), Contesta (official run and audit).
@@ -13,7 +50,7 @@ Agents: the consultant (coordination, handoff), Linny (fix, built-RPM lint, regr
 
 Agents: the consultant (merge-release).
 
-- Squash-merged PR #2 into `main` (966b4c8) and released [v2.0.0](https://github.com/onezeroone-dev/ozo-znap-and-zhip/releases/tag/v2.0.0), approved by the human. `development` rebuilt from the new `main`.
+- Squash-merged PR #2 into `main` (966b4c8) and released [v2.0.0](https://github.com/onezeroone-dev/OZO-Znap-and-Zhip/releases/tag/v2.0.0), approved by the human. `development` rebuilt from the new `main`.
 - Next: build the RPMs on both RPMBuild hosts (STATUS).
 
 ## 2026-12-07, later (the human's answers to the open questions; consultant's handoff)

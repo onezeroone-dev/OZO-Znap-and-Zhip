@@ -13,9 +13,13 @@ All of the "Pitfalls and fixes" below were confirmed and fixed in 2.0.0 (then nu
 
 - **Tests (2026-12-06).** Unit tests, no ZFS or network, any user:
   `bats tests/unit` (needs `bats`, `bats-support`, `bats-assert`,
-  `shellcheck`; includes shellcheck as a test and the `ozo-rpmbuild.sh` tests;
-  91 tests since 2.0.1, which added 4 `ozo-rpmbuild.bats` tests for the
-  built-RPM lint; **Verified** 91/91 on ozo-lab-alma10, 2026-12-07).
+  `shellcheck`, `python3`; includes shellcheck as a test and the
+  `ozo-rpmbuild.json` check; 81 tests since 2026-12-22, when
+  `ozo-debbuild-json.bats` (5 tests) came in, **Verified** 81/81, 0 skips, on
+  ozo-lab-alma10 on 2026-12-22 with the 2.1.0 changes; 76 tests from 2026-12-21, when the 15
+  `ozo-rpmbuild.bats` tests, the shellcheck test of `ozo-rpmbuild.sh` and the
+  build stubs went to the central OZO-RPMBuild script; 91 tests from 2.0.1,
+  **Verified** 91/91 on ozo-lab-alma10, 2026-12-07).
   Integration tests, real ZFS, run only when asked, as root on a disposable
   target that can SSH as root to a disposable source:
   `OZO_ZZ_INTEGRATION=1 OZO_ZZ_SOURCE_HOST=<source> bats tests/integration`.
@@ -37,6 +41,9 @@ All of the "Pitfalls and fixes" below were confirmed and fixed in 2.0.0 (then nu
   2.0.0 tree (HEAD spec and build script, new test) fails 5 checks (rpmlint
   plus the 4 mode checks, rc=1); this tree with the 2.0.0 spec stops at
   `ozo-rpmbuild.sh`'s rpmlint (`non-standard-dir-perm ... 775`, rc=1).
+  Since 2026-12-21 the new package is built with the central
+  `ozo-rpmbuild.py --no-sign`, whose path goes in the required
+  `OZO_RPMBUILD_PY` (the test dies without it).
   EL10 only (the VM); an EL9 container build with the ACL also gave 0755
   directories and passed rpmlint 1.11. Commands:
   `git -c core.autocrlf=false archive --prefix=ozotest-zz-v1.0.0/ v1.0.0 | ssh ozo-lab-alma10 'tar -C /var/tmp -xf -'`,
@@ -67,7 +74,7 @@ All of the "Pitfalls and fixes" below were confirmed and fixed in 2.0.0 (then nu
   at 750 (all deliberate), and `spelling-error` for "zfs" in the Summary and
   `%description` (reported only when a hunspell dictionary is installed).
   Any other `E:` fails the test. Warning `no-manual-page-for-binary` is printed
-  only. Since 2.0.1 `ozo-rpmbuild.sh` also lints the built RPM, with the same
+  only. Since 2.0.1 the build script (now `ozo-rpmbuild.py`) also lints the built RPM, with the same
   deliberate errors filtered in `ozo-znap-and-zhip.rpmlintrc` (plus rpmlint
   1.x's `missing-dependency-to-cron` on EL9), so an unexpected error stops the
   build before signing. The test's own check stays independent of that file.
@@ -95,9 +102,9 @@ All of the "Pitfalls and fixes" below were confirmed and fixed in 2.0.0 (then nu
   before the next package run (`rm /etc/cron.d/ozo-znap-and-zhip.rpmsave`).
 - **Test seams** (environment, defaults unchanged): `OZO_ZNAP_AND_ZHIP_CONFDIR`
   (default `/etc/ozo-znap-and-zhip.conf.d`), `OZO_ZNAP_AND_ZHIP_LOCKFILE`
-  (default `/run/ozo-znap-and-zhip.lock`), `OZO_RPMBUILD_TOPDIR` (default
-  `/srv/rpmbuild`); `OZO_SCRIPT_UNDER_TEST` / `OZO_RPMBUILD_UNDER_TEST` point
-  the unit tests at another copy (used to prove they fail on 1.0.0). The
+  (default `/run/ozo-znap-and-zhip.lock`); `OZO_SCRIPT_UNDER_TEST` points
+  the unit tests at another copy of the script (`OZO_RPMBUILD_TOPDIR` and
+  `OZO_RPMBUILD_UNDER_TEST` went with `ozo-rpmbuild.sh` on 2026-12-21) (used to prove they fail on 1.0.0). The
   script runs `ozo-main` only when executed, so tests can `source` it.
 - **Unit test design:** `tests/unit/stubs/zfs` is a small stateful fake (state
   files per simulated host, GUIDs and createtxg, one-line "streams", recv
@@ -120,38 +127,63 @@ All of the "Pitfalls and fixes" below were confirmed and fixed in 2.0.0 (then nu
   `path_without CMD` gives a PATH without CMD (the lab VMs have real `zfs`
   and `ssh`). Never write `! grep` in a bats test (it can't fail); use
   `refute_grep`.
-- **Test builds of the RPM** (the `ozo-rpmbuild.sh` switches are the same in
-  ozo-znap-and-zhip, ozo-rdiff-backup, ozo-mariadb-backup and
-  ozo-virt-install since 2026-12-06):
-  `OZO_RPMBUILD_TOPDIR=<scratch dir> OZO_RPMBUILD_NOSIGN=1 bash ozo-rpmbuild.sh`
-  builds unsigned in a scratch tree. The script always passes
-  `--define "_topdir <tree>"` (default `/srv/rpmbuild`, which is also what the
-  build hosts' `~/.rpmmacros` sets, from `ozo-rpmbuild/.rpmmacros`), creates
-  `SOURCES` and `SPECS` if missing, finds its files next to itself, and names
-  the RPM it signs with `rpm -E %{?dist}`. Only the exact value `1` skips
-  signing. With neither variable set (the build hosts) it lints, builds the
-  SRPM and RPM, and signs, as before. **Verified** 2026-12-06: stub unit tests
-  (`tests/unit/*rpmbuild.bats`) on both lab VMs, and unsigned builds of all
-  four on `ozo-lab-alma10` (EL10). Signing on the real build hosts: not run.
+- **Building the RPM (since 2026-12-21, OZO-RPMBuild DECISIONS.md D3):** one
+  central script, `ozo-rpmbuild.py` in the private OZO-RPMBuild repository,
+  builds every OZO package; this repo's `ozo-rpmbuild.sh`, its
+  `ozo-rpmbuild.bats` and `tests/unit/build-stubs/` are gone. The script reads
+  name, version, release and arch from the spec, and the tarball files and
+  rpmlintrc from this repo's `ozo-rpmbuild.json` (checked by
+  `tests/unit/ozo-rpmbuild-json.bats`, which needs python3); its own tests
+  live in OZO-RPMBuild. On the build hosts: `./ozo-rpmbuild.py --clone-dir
+  ~/Git/OZO-Znap-and-Zhip` from the OZO-RPMBuild clone, on a clean `main`
+  level with `origin/main` (signed builds refuse anything else). Test build,
+  unsigned: `python3 <OZO-RPMBuild>/ozo-rpmbuild.py --clone-dir . --topdir
+  <scratch> --no-sign` (the tarball comes from the working tree). Signing on
+  the real build hosts: not run.
+- **Building the DEB (since 2026-12-22):** `debian/` (native `3.0 (native)`,
+  arch `all`, version = the spec's `Version:`, distribution `trixie`) plus
+  `ozo-debbuild.json` (only key `files`: what is copied beside `debian/`).
+  Built by the central `ozo-debbuild.py` in the private OZO-DEBBuild
+  repository: signed on the DEBBuild host with `--clone-dir DIR --suite
+  trixie|trixie-test`; unsigned test build, as a non-root user on Debian 13,
+  `python3 <OZO-DEBBuild>/ozo-debbuild.py --clone-dir . --topdir <scratch>
+  --no-sign`. `tests/unit/ozo-debbuild-json.bats` (5 tests, needs python3)
+  checks the JSON (tracked regular files, none under `debian/`), that the
+  changelog's top entry has the spec's name and version and distribution
+  `trixie`, `3.0 (native)`, and `debian/rules` 100755 in git (the file's
+  mode in a copy with no `.git`); each test **Verified** to fail on a
+  mutation, 2026-12-22. Package test, on a podman host such as
+  ozo-lab-alma10: `OZO_ZZ_PACKAGE_TEST=1 [OZO_DEBBUILD_PY=<OZO-DEBBuild>/ozo-debbuild.py] bash
+  tests/package/deb-package-test.sh`. It builds in a throwaway `debian:13` container as `ozotest-zz-deb`,
+  requires `lintian --fail-on error,warning` to pass with no E or W tags,
+  installs with `--no-install-recommends`, checks modes, owners and
+  conffiles, then remove, reinstall and purge. Debian's `contrib` is turned on in the container (`zfsutils-linux`); the installed script is run once against an `.invalid` host (exit 1; no journal in the container, so the log line isn't checked). Mutations (lintian overrides removed, `chmod 0750` dropped from `debian/rules`) fail 5 checks. Without `OZO_DEBBUILD_PY` it
+  stages the JSON's files and `debian/` and runs `dpkg-buildpackage` itself,
+  and says so; a set but missing path fails. The container needs
+  `build-essential` (dpkg-checkbuilddeps requires it). **Verified** 2026-12-22
+  on ozo-lab-alma10 (podman, `debian:13`): 46/46 with ozo-debbuild.py (the
+  in-progress, then uncommitted copy in OZO-DEBBuild) and 46/46 without it.
+  The APT repository isn't live yet. Debian packaging pitfalls:
+  [linux-pitfalls.md, "Debian packages"](../../claude/knowledge/linux-pitfalls.md).
 - Target platform: AlmaLinux, RHEL and Rocky Linux 9 and 10, installed from the
   One Zero One repository (`dnf -y install ozo-znap-and-zhip`). Debian packaging
-  is "PENDING". **Verified**: README.
-- Build: `bash ozo-rpmbuild.sh` on an EL build host with an `/srv/rpmbuild`
-  tree, `rpmlint`, `rpmbuild` and a signing key, from the repo root or an
-  extracted release tarball. Since 2.0.0 it reads the EL release and dist tag
-  from `rpm -E` (1.0.0 hard-coded `OSRELE=10`) and stops at the first failure.
-  Since 2.0.1 it lints the built RPM too (`rpmlint --file
-  ozo-znap-and-zhip.rpmlintrc`, plus `--ignore-unused-rpmlintrc` when rpmlint
-  2.x offers it), and the spec has `%defattr(-,root,root,0755)`.
-  **Verified** by the unit tests and lab builds; not run on the real hosts.
-- The spec is duplicated, identically, in `~/Git/Orchestrator/ozo-rpmbuild/SPECS/`.
-  Keep both in step. **Verified**: `diff` on 2026-12-04.
+  was "PENDING" until 2026-12-22 (see "Building the DEB"). **Verified**: README.
+- Build: see "Building the RPM" above. Until 2026-12-21 this repo had its own
+  `ozo-rpmbuild.sh` (2.0.0: EL release and dist tag from `rpm -E`, 1.0.0
+  hard-coded `OSRELE=10`; 2.0.1: built RPM linted with
+  `ozo-znap-and-zhip.rpmlintrc`). The spec has `%defattr(-,root,root,0755)`.
+- The spec here is the source of truth; OZO-RPMBuild stopped keeping copies
+  in `SPECS/` on 2026-12-12.
 - Workstation tooling: `shellcheck`, `bats`, `rpmlint`, `rpmbuild` and Docker
   are not on the Git Bash PATH, and WSL Debian 13 (trixie) has none of them
   either. **Verified**: `command -v` checks on 2026-12-04.
 
 ## Architecture and key facts
 
+- Licence: GPL-3.0-only from 2.1.0 (LICENSE is the unmodified GPL-3.0 text,
+  sha256 `3972dc97...6986`; spec `License: GPL-3.0-only`; `debian/copyright`
+  `License: GPL-3`, the DEP-5 short name for version 3 only, pointing to
+  `/usr/share/common-licenses/GPL-3`). Releases up to 2.0.1 are GPL-2.0-only.
 - Pull model: runs on the backup _target_ as root from `/etc/cron.d/ozo-znap-and-zhip`
   daily at 05:00, and drives each _source_ over SSH. Sources hold no
   credentials for the target. **Verified**: cron file, script.
@@ -317,7 +349,13 @@ two versions was found.
 - Under cronie, `${USER}` is set to `root`, which would hide the line-271 bug
   when `SUSER=root`. **Hypothesis**, now moot: 2.0.0 always uses `SUSER`.
 
-## How `ozo-rpmbuild.sh` is used (the human, 2026-12-06)
+## How the RPM is built on the build hosts
+
+**Superseded 2026-12-21:** the human now builds with the central
+`ozo-rpmbuild.py` from a clean clone of `main` (see "Building the RPM"
+above). The notes below are history.
+
+### How `ozo-rpmbuild.sh` was used (the human, 2026-12-06)
 
 - `ozo-rpmbuild.sh` is meant to be run on **each** RPMBuild VM (`OZO AlmaLinux 9
   RPMBuild` and `OZO AlmaLinux 10 RPMBuild`) to produce the RPM for that OS

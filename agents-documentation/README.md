@@ -26,11 +26,11 @@ Approved plans are kept in [plans/](plans/), named
 - [../README.md](../README.md): installation, configuration variables, cron and SSH setup.
 - [../CHANGELOG.md](../CHANGELOG.md): release history (1.0.0 only).
 - [../ozo-znap-and-zhip.sh](../ozo-znap-and-zhip.sh): the script itself (installed to `/usr/sbin`).
-- [../ozo-znap-and-zhip.spec](../ozo-znap-and-zhip.spec): RPM spec; an identical copy lives in the `ozo-rpmbuild` repo under `SPECS/`.
+- [../ozo-znap-and-zhip.spec](../ozo-znap-and-zhip.spec): RPM spec; an identical copy lives in the `OZO-RPMBuild` repo under `SPECS/`.
 - [../ozo-znap-and-zhip-host.conf.example](../ozo-znap-and-zhip-host.conf.example): per-source job template.
 - [../ozo-znap-and-zhip](../ozo-znap-and-zhip): the `/etc/cron.d` file.
-- [../ozo-rpmbuild.sh](../ozo-rpmbuild.sh): packs the tarball, lints, builds and signs the RPM on a build host.
-- [../LICENSE](../LICENSE): GNU GPL version 2.
+- [../ozo-rpmbuild.json](../ozo-rpmbuild.json): the files for the source tarball and the rpmlint filters, read by the central `ozo-rpmbuild.py` in OZO-RPMBuild, which builds and signs the RPM (since 2026-12-21; this repo's `ozo-rpmbuild.sh` is gone).
+- [../LICENSE](../LICENSE): GNU GPL version 3 only (GPL-3.0-only) since 2.1.0; version 2 only before.
 
 ## Contributors
 
@@ -39,7 +39,7 @@ anyone new. Commela builds the credits in the repo's root README from this
 list, so keep it accurate and don't remove past contributors.
 
 - Claude (consultant): onboarding setup and coordination
-- Linny: Senior Server Engineer; onboarding plan, M2 code review, test suite and the 2.0.0 fixes; 2.0.1 packaging fix
+- Linny: Senior Server Engineer; onboarding plan, M2 code review, test suite and the 2.0.0 fixes; 2.0.1 packaging fix; Debian 13 packaging and its tests (2026-12-21, 2026-12-22)
 - PaulBlart: security review (2026-12-06); review of the unprivileged-source setup (2026-12-07)
 - Lawra: licensing review (2026-12-06)
 - Commela: comments, README, SECURITY.md and credits (2026-12-06); documentation pass (2026-12-07)

@@ -66,7 +66,7 @@ Linny's claims hold for the headline bugs.
    config, upgrade to 1.0.1, check `%config(noreplace)` and modes, remove,
    fresh install, `rpm -V`). The other three repos have one; this one was done
    by hand (REVIEW-2026-12-06-CODE.md "Method"). Model:
-   `ozo-rdiff-backup/tests/package/install-upgrade-remove.sh`, which builds no
+   `OZO-Rdiff-Backup/tests/package/install-upgrade-remove.sh`, which builds no
    old RPM itself, or ozo-virt-install's `package-test.sh`, which does. Linny.
 4. **Hollow (name claims more)** `tests/unit/ozo-znap-and-zhip.bats:227`:
    "SHISTORY or DHISTORY of 0 is refused, so the incremental base is never

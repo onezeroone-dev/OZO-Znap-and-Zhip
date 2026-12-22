@@ -4,33 +4,83 @@ OZO Znap and Zhip backs up ZFS volumes (zvols) from one or more _source_ (produc
 
 The script runs with no arguments, usually from cron. Each run reads the configuration files in `/etc/ozo-znap-and-zhip.conf.d` and runs one job per valid file. The first job for a source ships a full _origin_ snapshot; every later job ships only the changes since the newest snapshot that the source and the target have in common (an incremental snapshot). If the source zvol doesn't exist yet and the script connects as `root`, the script creates it.
 
-It's written for system administrators who run ZFS on Enterprise Linux.
+It's written for system administrators who run ZFS on Enterprise Linux or Debian 13.
 
 ## Prerequisites
-* A _target_ system running AlmaLinux, Red Hat Enterprise Linux or Rocky Linux 9 or 10, with ZFS, the SSH client and a ZFS pool (zpool) to hold the received snapshots.
+* A _target_ system running AlmaLinux, Red Hat Enterprise Linux or Rocky Linux 9 or 10, or Debian 13 from version 2.1.0 (see [Installation](#installation)), with ZFS, the SSH client and a ZFS pool (zpool) to hold the received snapshots.
 * One or more _source_ systems with ZFS and a zpool that holds, or will hold, the zvol to back up. Any Linux with ZFS and an SSH server can be a source.
 
 ## Installation
 To install this script on the target system, first register the One Zero One repository.
 
-### AlmaLinux 10, Red Hat Enterprise Linux 10, Rocky Linux 10 (RPM)
+### AlmaLinux, Red Hat Enterprise Linux and Rocky Linux 9 or 10 (RPM)
+These steps are also published, with the key's fingerprint, on [the One Zero One repository key page](https://onezeroone.dev/verify-and-install-the-one-zero-one-package-repositories/). Run them as `root`. The same commands work on EL9 and EL10: `$(rpm -E %rhel)` gives the host's EL release (`9` or `10`).
+
+#### Verified installation
+First install `gpg`, download the One Zero One signing key and show its fingerprint. Nothing from One Zero One is trusted or installed yet:
+
 ```bash
-rpm -Uvh https://repositories.onezeroone.dev/el/10/noarch/onezeroone-release-latest.el10.noarch.rpm
-rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-ONEZEROONE
+dnf install gnupg2
+KEY=$(mktemp)
+curl -fsSL -o "$KEY" https://repositories.onezeroone.dev/el/RPM-GPG-KEY-ONEZEROONE
+gpg --show-keys --with-fingerprint "$KEY"
+```
+
+The output must show exactly one key (one `pub` line), with the fingerprint `0567 3918 E2DD F6A4 0D5C  AA2F C723 1B32 8F47 E7CD`, for `ONEZEROONE <repositories@onezeroone.dev>`; `rpm --import` imports every key in the file. Compare it with the fingerprint on the key page, too. If it shows anything else, stop and delete the file. If it matches, import the key, install the release package with signature checking turned on, then install the script:
+
+```bash
+rpm --import "$KEY"
+dnf --setopt=localpkg_gpgcheck=1 install https://repositories.onezeroone.dev/el/$(rpm -E %rhel)/noarch/onezeroone-release-latest.el$(rpm -E %rhel).noarch.rpm
+rm -f "$KEY"
 dnf repolist
 dnf -y install ozo-znap-and-zhip
 ```
 
-### AlmaLinux 9, Red Hat Enterprise Linux 9, Rocky Linux 9 (RPM)
+EL9 and EL10 don't check the signature of a package installed from a URL by default; `--setopt=localpkg_gpgcheck=1` makes `dnf` check the release package against the key you just imported before it runs anything as `root`.
+
+#### Quick installation (trusts HTTPS only)
+If you're willing to trust the HTTPS connection to the repository server alone, install the release package and the script directly:
+
 ```bash
-rpm -Uvh https://repositories.onezeroone.dev/el/9/noarch/onezeroone-release-latest.el9.noarch.rpm
-rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-ONEZEROONE
-dnf repolist
+dnf install https://repositories.onezeroone.dev/el/$(rpm -E %rhel)/noarch/onezeroone-release-latest.el$(rpm -E %rhel).noarch.rpm
 dnf -y install ozo-znap-and-zhip
 ```
 
-### Debian
-There's no Debian package yet. A Debian system can still be a _source_.
+Nothing checks the release package before it runs as `root`, so checking the key's fingerprint afterwards can't undo a tampered package. Use the verified installation on any host you care about.
+
+### Debian 13 "trixie" (DEB)
+> **Debian packages start with version 2.1.0.** If `curl` or `apt-get` below reports that the key, the repository or `ozo-znap-and-zhip` can't be found, the Debian package hasn't been uploaded yet; the RPM above is available now.
+
+Run these steps as `root`. The package depends on `zfsutils-linux`, which is in Debian's `contrib` component, so Debian's own sources must include `contrib` before you start: add it to each `Components:` line of `/etc/apt/sources.list.d/debian.sources` (for example `Components: main contrib`), or after `main` on each line of `/etc/apt/sources.list` on systems that use that file. ZFS also needs its kernel module: if it isn't installed yet, install `zfs-dkms` and the headers for your kernel after the `apt-get update` below (`apt-get install linux-headers-amd64 zfs-dkms` on amd64).
+
+First install `curl` and `gpg` from Debian, download the One Zero One signing key and show its fingerprint. Nothing from One Zero One is trusted or installed yet:
+
+```bash
+apt-get update
+apt-get install curl gpg
+KEY=$(mktemp)
+curl -fsSL -o "$KEY" https://repositories.onezeroone.dev/deb/onezeroone-archive-keyring.gpg
+gpg --show-keys --with-fingerprint "$KEY"
+```
+
+The output must show exactly one key (one `pub` line), with the fingerprint `0567 3918 E2DD F6A4 0D5C  AA2F C723 1B32 8F47 E7CD`, for `ONEZEROONE <repositories@onezeroone.dev>`; APT would trust every key in the file. If it shows anything else, stop and delete the file. If it matches, install the key and add the repository. `Signed-By` makes APT trust this key for this repository only:
+
+```bash
+install -d -m 0755 /etc/apt/keyrings
+install -m 0644 "$KEY" /etc/apt/keyrings/onezeroone-archive-keyring.gpg
+rm -f "$KEY"
+cat > /etc/apt/sources.list.d/onezeroone.sources <<'END'
+Types: deb
+URIs: https://repositories.onezeroone.dev/deb
+Suites: trixie
+Components: main contrib
+Signed-By: /etc/apt/keyrings/onezeroone-archive-keyring.gpg
+END
+apt-get update
+apt-get install ozo-znap-and-zhip
+```
+
+A Debian system can also be a _source_ without this package.
 
 ### Upgrading to 2.0.0
 > **Warning: snapshot pruning now works, and the first run after upgrading deletes snapshots.** Version 1.0.0 never pruned the target and only sometimes pruned the source. The first 2.0.0 run destroys every snapshot this script made beyond `SHISTORY` (source) and `DHISTORY` (target), oldest first. Check those settings in every configuration file before you upgrade.
@@ -371,7 +421,7 @@ A backup that fails silently is found only when you need it, so watch these:
     ```
 
 ## Testing
-The unit tests need `bash`, `bats`, `bats-support`, `bats-assert` and `shellcheck`. They run on any Linux machine as any user, with no ZFS and no network, because ZFS, SSH and the other system commands are replaced by stubs (stand-in scripts that record how they were called):
+The unit tests need `bash`, `bats`, `bats-support`, `bats-assert`, `shellcheck` and Python 3. They run on any Linux machine as any user, with no ZFS and no network, because ZFS, SSH and the other system commands are replaced by stubs (stand-in scripts that record how they were called):
 
 ```bash
 bats tests/unit
@@ -387,7 +437,7 @@ With the variable set, a missing prerequisite (such as not running as `root`, or
 
 The tests in `tests/integration/delegated-source.bats` also set up an unprivileged source as described in [Use an unprivileged user on the source](#use-an-unprivileged-user-on-the-source), with the guard taken from this README. On the source, they create a user named `ozotest-zzsrc` and install the guard as `/usr/local/sbin/ozotest-zz-guard`, and remove both afterwards. For the user's key, they install the target's `root` public key, `/root/.ssh/id_ed25519.pub`, unless `OZO_ZZ_TARGET_PUBKEY` names another file. The unit tests in `tests/unit/source-guard.bats` test the same guard with stubs.
 
-The package test builds this tree's RPM and the 1.0.0 RPM, installs 1.0.0, upgrades it, removes it and installs it fresh, checking that operators' changes are kept. It builds the new RPM in a scratch tree with a group-writable default ACL (access control list), as the build hosts have, and checks that the documentation and licence directories still come out mode 0755. It installs a real package, so run it as `root` only on a disposable Enterprise Linux machine with ZFS and `setfacl` (from the `acl` package) installed. It also needs an extracted copy of the `v1.0.0` tag on that machine. From a git clone, this copies one to `/var/tmp` on the test machine over SSH. On Windows, keep `core.autocrlf=false` as shown, or Git gives the files CRLF line endings, which `rpmbuild` and `bash` reject:
+The package test builds this tree's RPM and the 1.0.0 RPM, installs 1.0.0, upgrades it, removes it and installs it fresh, checking that operators' changes are kept. It builds the new RPM in a scratch tree with a group-writable default ACL (access control list), as the build hosts have, and checks that the documentation and licence directories still come out mode 0755. It builds the new RPM with `ozo-rpmbuild.py`, the One Zero One build script, which lives in the maintainer's private OZO-RPMBuild repository; set `OZO_RPMBUILD_PY` to its path, or the test fails. It installs a real package, so run it as `root` only on a disposable Enterprise Linux machine with ZFS, Python 3, `git` and `setfacl` (from the `acl` package) installed. It also needs an extracted copy of the `v1.0.0` tag on that machine. From a git clone, this copies one to `/var/tmp` on the test machine over SSH. On Windows, keep `core.autocrlf=false` as shown, or Git gives the files CRLF line endings, which `rpmbuild` and `bash` reject:
 
 ```bash
 git -c core.autocrlf=false archive --prefix=ozotest-zz-v1.0.0/ v1.0.0 | ssh root@test-host.example.com 'tar -C /var/tmp -xf -'
@@ -396,13 +446,25 @@ git -c core.autocrlf=false archive --prefix=ozotest-zz-v1.0.0/ v1.0.0 | ssh root
 Then, on the test machine, from the root of this tree:
 
 ```bash
-OZO_ZZ_PACKAGE_TEST=1 bash tests/package/install-upgrade-remove.sh /var/tmp/ozotest-zz-v1.0.0
+OZO_ZZ_PACKAGE_TEST=1 OZO_RPMBUILD_PY=/path/to/OZO-RPMBuild/ozo-rpmbuild.py bash tests/package/install-upgrade-remove.sh /var/tmp/ozotest-zz-v1.0.0
 ```
 
-To build an unsigned test RPM in a scratch tree on an Enterprise Linux machine, without touching `/srv/rpmbuild` or needing the signing key, set two variables that the build hosts leave unset:
+The RPMs are built by `ozo-rpmbuild.py`, which reads this repository's `ozo-rpmbuild.json` (the files that go into the source tarball, and the rpmlint filters). To build an unsigned test RPM in a scratch tree on an Enterprise Linux machine, without touching the build tree or needing the signing key:
 
 ```bash
-OZO_RPMBUILD_TOPDIR=/var/tmp/rpmbuild-test OZO_RPMBUILD_NOSIGN=1 bash ozo-rpmbuild.sh
+python3 /path/to/OZO-RPMBuild/ozo-rpmbuild.py --clone-dir . --topdir /var/tmp/rpmbuild-test --no-sign
+```
+
+The Debian package test builds this tree's `.deb` in a throwaway Debian 13 container with `podman`, as an unprivileged user, and fails if `lintian` reports any error or warning. It then installs the package with its dependencies, checks file modes, owners and configuration files (conffiles), and removes, reinstalls and purges it, checking that an operator's changes are kept until the purge. Debian's `contrib` component is turned on in the container for `zfsutils-linux`. Nothing is installed on the machine that runs `podman`, such as the OZO Linux Lab AlmaLinux VM. If `OZO_DEBBUILD_PY` names `ozo-debbuild.py`, the One Zero One Debian build script in the maintainer's private OZO-DEBBuild repository, the test builds with it (unsigned); otherwise it copies the files listed in `ozo-debbuild.json` and `debian/` and runs `dpkg-buildpackage` itself, and says so:
+
+```bash
+OZO_ZZ_PACKAGE_TEST=1 OZO_DEBBUILD_PY=/path/to/OZO-DEBBuild/ozo-debbuild.py bash tests/package/deb-package-test.sh
+```
+
+The Debian package is built from `debian/` and the files listed in `ozo-debbuild.json`; the unit test `tests/unit/ozo-debbuild-json.bats` checks that list, and that `debian/changelog` names the spec's version and the distribution `trixie`. To build an unsigned test package in a scratch tree on a Debian 13 machine, as a user other than `root`:
+
+```bash
+python3 /path/to/OZO-DEBBuild/ozo-debbuild.py --clone-dir . --topdir /var/tmp/debbuild-test --no-sign
 ```
 
 ## Notes
@@ -413,10 +475,10 @@ OZO_RPMBUILD_TOPDIR=/var/tmp/rpmbuild-test OZO_RPMBUILD_NOSIGN=1 bash ozo-rpmbui
 ## License
 Copyright (C) 2023-2026 Andy Lievertz.
 
-This script is free software, released under the [GNU General Public License, version 2](LICENSE) only (SPDX: `GPL-2.0-only`). It comes with no warranty, to the extent permitted by law; see sections 11 and 12 of the licence.
+This script is free software, released under the [GNU General Public License, version 3 only (GPL-3.0-only)](LICENSE). It comes with no warranty, to the extent permitted by law; see sections 15 and 16 of the licence.
 
 ## Trademarks
-ZFS and OpenZFS are trademarks of their respective owners. Red Hat and Red Hat Enterprise Linux are trademarks or registered trademarks of Red Hat, Inc. or its subsidiaries in the United States and other countries. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Rocky Linux is a trademark of the Rocky Enterprise Software Foundation. Debian is a registered trademark owned by Software in the Public Interest, Inc. Linux® is the registered trademark of Linus Torvalds in the U.S. and other countries. Claude and Claude Code are trademarks of Anthropic. This project isn't affiliated with, sponsored by or endorsed by any of these organisations; their names are used only to identify the software that the script works with or was built with.
+ZFS and OpenZFS are trademarks of their respective owners. Red Hat and Red Hat Enterprise Linux are trademarks of Red Hat, LLC, registered in the United States and other countries. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Rocky Linux is a trademark of The Rocky Enterprise Software Foundation. Debian is a registered trademark owned by Software in the Public Interest, Inc. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. Anthropic, Claude and Claude Code are trademarks of Anthropic PBC. This project isn't affiliated with, sponsored by or endorsed by any of these organisations; their names are used only to identify the software that the script works with or was built with.
 
 ## Acknowledgements
-This project was developed with Claude (Anthropic) through Claude Code, working as a consultant alongside the agents Linny (Linux and ZFS code review, fixes, tests and the unprivileged-source setup), PaulBlart (security review), Lawra (licensing review), Commela (comments and documentation) and Contesta (test audit). The consultant and the agents are all Claude, run with different instructions. The maintainer, Andy Lievertz, directed and reviewed all of this work and remains responsible for it.
+The maintainer wrote version 1.0.0 of this script. Version 2.0.0 and later were developed with Claude (Anthropic) through Claude Code. The maintainer directed and reviewed that work and remains responsible for the whole script.

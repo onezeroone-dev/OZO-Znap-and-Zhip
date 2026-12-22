@@ -1,5 +1,24 @@
 # OZO Znap and Zhip Change Log
 
+## 2.1.0 (2026-12-22)
+
+- New: a Debian 13 (trixie) package, with the same files, modes and
+  configuration files as the RPM; it needs Debian's `contrib` component for
+  `zfsutils-linux`.
+- Licence: from this release, OZO Znap and Zhip is licensed under the GNU
+  General Public License, version 3 only (GPL-3.0-only); earlier releases keep
+  the licence they were released under, GPL-2.0-only.
+- Build: packages are now built with One Zero One's central build scripts, so
+  this repository and its release archives no longer include
+  `ozo-rpmbuild.sh`.
+- Other: the GitHub repository is now `OZO-Znap-and-Zhip` (the script's header
+  and the package's URL point to it); release archives leave out the
+  development and test files; the README verifies the One Zero One signing
+  key's fingerprint before trusting it, adds Debian 13 installation steps and
+  has a clearer structure and updated licence and trademark wording.
+
+The script's behaviour and its configuration are unchanged since 2.0.1.
+
 ## 2.0.1 (2026-12-07)
 
 Package only: the documentation and licence directories

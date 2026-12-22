@@ -1,4 +1,4 @@
-# rpmlint filters for ozo-znap-and-zhip, used by ozo-rpmbuild.sh (rpmlint --file, which rpmlint 1.x on EL9 and 2.x on EL10 both accept).
+# rpmlint filters for ozo-znap-and-zhip, used by ozo-rpmbuild.py in the OZO-RPMBuild repository (named in ozo-rpmbuild.json; rpmlint --file, which rpmlint 1.x on EL9 and 2.x on EL10 both accept).
 # Each filter is a deliberate choice, not a silenced mistake.
 
 # The script and the job configuration directory are restricted to root on
