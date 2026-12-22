@@ -4,7 +4,7 @@ Last handoff: 2026-12-21 (Debian package tests added 2026-12-22; 2.1.0 prepared 
 
 **Contesta's official pre-release run (2026-12-22): Green.** unit 81/81, RPM 37/37 (EL10), Debian 46/46 with and without OZO_DEBBUILD_PY. `dpkg-parsechangelog` and `rpmspec -P` clean; built packages report 2.1.0 and GPL-3.0-only. Commela (final wording) and Lawra (licence switch, LICENSE hash checked against a gnu.org capture) reviewed the same day: no blockers.
 
-## 2026-12-22: 2.1.0 prepared, not yet released
+## 2026-12-22: 2.1.0 prepared; **released 2026-12-22** ([v2.1.0](https://github.com/onezeroone-dev/OZO-Znap-and-Zhip/releases/tag/v2.1.0), PR #4, 058dfce)
 
 Linny prepared **2.1.0** on `development` (uncommitted; the consultant
 commits, merges and tags). The human approved the version and the licence

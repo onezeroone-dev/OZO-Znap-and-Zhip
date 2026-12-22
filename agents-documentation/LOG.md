@@ -2,6 +2,10 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-22: v2.1.0 released
+
+Squash-merged PR #4 (058dfce) and released [v2.1.0](https://github.com/onezeroone-dev/OZO-Znap-and-Zhip/releases/tag/v2.1.0): Debian 13 package, GPL-3.0-only. `development` rebuilt from `main`. Next: the human builds, signs and uploads the RPMs (OZO-RPMBuild) and the DEB (OZO-DEBBuild M5).
+
 ## 2026-12-22 (2.1.0 prepared: GPL-3.0-only, version bump)
 
 Agents: Linny.
