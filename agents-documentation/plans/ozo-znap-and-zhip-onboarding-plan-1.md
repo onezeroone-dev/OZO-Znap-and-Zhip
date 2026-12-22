@@ -1,6 +1,8 @@
 # OZO Znap and Zhip: onboarding plan (variant 1)
 
-Author: Linny (Senior Server Engineer), 2026-12-04. Status: approved by the human on 2026-12-06.
+Status: **Done** 2026-12-06. M1 to M4 finished; later work is in STATUS.md.
+
+Author: Linny (Senior Server Engineer), 2026-12-04. Approved by the human on 2026-12-06.
 
 Scope: get the team from "never seen it" to "understood, reviewed, documented
 and tested". This plan does not fix bugs. Fixes follow in their own plan once
