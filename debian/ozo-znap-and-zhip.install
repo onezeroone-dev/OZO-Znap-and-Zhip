@@ -1,0 +1,3 @@
+ozo-znap-and-zhip etc/cron.d
+ozo-znap-and-zhip-host.conf.example etc/ozo-znap-and-zhip.conf.d
+ozo-znap-and-zhip.sh usr/sbin

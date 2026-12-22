@@ -1,0 +1,21 @@
+# The script is restricted to root on purpose (mode 0700, as in the RPM): it
+# runs only as root from cron and destroys snapshots.
+executable-is-not-world-readable 0700 [usr/sbin/ozo-znap-and-zhip.sh]
+non-standard-executable-perm 0700 != 0755 [usr/sbin/ozo-znap-and-zhip.sh]
+
+# The job configuration directory is restricted to root on purpose (0750, as
+# in the RPM): job files name every source host the target can reach over SSH.
+non-standard-dir-perm 0750 != 0755 [etc/ozo-znap-and-zhip.conf.d/]
+
+# The command keeps its published name, the same as in the RPM, the cron job
+# and the README, so existing instructions and scripts keep working.
+script-with-language-extension [usr/sbin/ozo-znap-and-zhip.sh]
+
+# The schedule is a cron job, as in the RPM, so both packages run the same
+# way and an operator edits the same file; a systemd timer is a possible
+# later change for both.
+missing-systemd-timer-for-cron-script [etc/cron.d/ozo-znap-and-zhip]
+
+# There is no manual page yet; the README, installed in
+# /usr/share/doc/ozo-znap-and-zhip, is the documentation, as in the RPM.
+no-manual-page [usr/sbin/ozo-znap-and-zhip.sh]

@@ -1,0 +1,14 @@
+ozo-znap-and-zhip (2.0.1) trixie; urgency=medium
+
+  * First Debian package, installing the same files, modes and
+    configuration files as the 2.0.1 RPM.
+  * 2.0.1 changed only the RPM packaging (documentation directory modes).
+  * 2.0.0: snapshot retention fixed on the source and the target (the
+    first run after upgrading prunes the backlog; see CHANGELOG.md);
+    failures reported in the exit status and the system log; received
+    datasets are not mounted, ignore the source's mountpoint, canmount and
+    share properties, and are read-only; configuration files not owned by
+    root or writable by others are refused; configuration validated; a run
+    lock; system log tag ozo-znap-and-zhip.
+
+ -- One Zero One Repository Manager <repositories@onezeroone.dev>  Mon, 21 Dec 2026 12:00:00 +0000
