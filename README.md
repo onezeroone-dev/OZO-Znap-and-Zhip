@@ -51,9 +51,9 @@ Nothing checks the release package before it runs as `root`, so checking the key
 ### Debian 13 "trixie" (DEB)
 > **Coming soon.** The One Zero One Debian repository isn't published yet, so these steps don't work today. They show how installing will work once it is.
 
-The package depends on `zfsutils-linux`, which is in Debian's `contrib` component, so Debian's own sources must include `contrib` before you start: add it to each `Components:` line of `/etc/apt/sources.list.d/debian.sources` (for example `Components: main contrib`), or after `main` on each line of `/etc/apt/sources.list` on systems that use that file. ZFS also needs its kernel module: if it isn't installed yet, install `zfs-dkms` and the headers for your kernel after the `apt-get update` below (`apt-get install linux-headers-amd64 zfs-dkms` on amd64).
+Run these steps as `root`. The package depends on `zfsutils-linux`, which is in Debian's `contrib` component, so Debian's own sources must include `contrib` before you start: add it to each `Components:` line of `/etc/apt/sources.list.d/debian.sources` (for example `Components: main contrib`), or after `main` on each line of `/etc/apt/sources.list` on systems that use that file. ZFS also needs its kernel module: if it isn't installed yet, install `zfs-dkms` and the headers for your kernel after the `apt-get update` below (`apt-get install linux-headers-amd64 zfs-dkms` on amd64).
 
-Run these steps as `root`. First install `curl` and `gpg` from Debian, download the One Zero One signing key and show its fingerprint. Nothing from One Zero One is trusted or installed yet:
+First install `curl` and `gpg` from Debian, download the One Zero One signing key and show its fingerprint. Nothing from One Zero One is trusted or installed yet:
 
 ```bash
 apt-get update
