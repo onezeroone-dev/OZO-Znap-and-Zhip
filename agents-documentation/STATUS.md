@@ -1,10 +1,24 @@
 # Status: resume here
 
-Last handoff: 2026-12-12
+Last handoff: 2026-12-21
 
 Version **2.0.0** was released on 2026-12-07 ([v2.0.0](https://github.com/onezeroone-dev/OZO-Znap-and-Zhip/releases/tag/v2.0.0); PR #2, 966b4c8). It
 was prepared as 1.0.1; the human renumbered it 2.0.0 on 2026-12-07 (D7) to
 mark the size of the rework. Existing configurations keep working.
+
+## 2026-12-21: RPM builds moved to the central ozo-rpmbuild.py
+
+The human decided (OZO-RPMBuild DECISIONS.md D3) that one script,
+`ozo-rpmbuild.py` in the private OZO-RPMBuild repository, builds every OZO
+package. This repo's `ozo-rpmbuild.sh` and its build-script bats tests are
+gone; `ozo-rpmbuild.json` (tarball files and rpmlintrc) is all that is left
+here, checked by `tests/unit/ozo-rpmbuild-json.bats` (needs python3). The
+package test now needs `OZO_RPMBUILD_PY` set to the path of
+`ozo-rpmbuild.py`, and fails without it. Build on a host:
+`./ozo-rpmbuild.py --clone-dir ~/Git/OZO-Znap-and-Zhip` from the OZO-RPMBuild clone,
+on a clean `main` level with `origin/main`. **Merge order:** `main` must
+carry `ozo-rpmbuild.json` before the central script can build it; no
+release is needed for that, so it can ride along with the next one.
 
 - **2026-12-06 cycle (D2, D3):** review, first test suite, every confirmed
   bug and PaulBlart's security items fixed; pruning works as documented
@@ -65,8 +79,8 @@ None. The RPM build waits on the human (step 1).
   ShellCheck pass (only the existing SC1091 note), spec URL reads back. The
   bats unit suite was not run (the lab VM was being reinstalled): run it on
   `ozo-lab-alma10` before the next release.
-- `ozo-rpmbuild.sh` on the real EL9 and EL10 build hosts, including signing
-  (lab builds used `OZO_RPMBUILD_NOSIGN=1`).
+- The central `ozo-rpmbuild.py` on the real EL9 and EL10 build hosts,
+  including signing (tested with a throwaway key only).
 - RPM upgrade on EL9 (no EL9 machine with ZFS; EL10 only).
 - The unprivileged-source setup on EL9 and on ZFS older than 2.2. The
   README's reserve-dataset advice is standard ZFS, not tested here.

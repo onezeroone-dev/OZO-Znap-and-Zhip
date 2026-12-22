@@ -371,7 +371,7 @@ A backup that fails silently is found only when you need it, so watch these:
     ```
 
 ## Testing
-The unit tests need `bash`, `bats`, `bats-support`, `bats-assert` and `shellcheck`. They run on any Linux machine as any user, with no ZFS and no network, because ZFS, SSH and the other system commands are replaced by stubs (stand-in scripts that record how they were called):
+The unit tests need `bash`, `bats`, `bats-support`, `bats-assert`, `shellcheck` and Python 3. They run on any Linux machine as any user, with no ZFS and no network, because ZFS, SSH and the other system commands are replaced by stubs (stand-in scripts that record how they were called):
 
 ```bash
 bats tests/unit
@@ -387,7 +387,7 @@ With the variable set, a missing prerequisite (such as not running as `root`, or
 
 The tests in `tests/integration/delegated-source.bats` also set up an unprivileged source as described in [Use an unprivileged user on the source](#use-an-unprivileged-user-on-the-source), with the guard taken from this README. On the source, they create a user named `ozotest-zzsrc` and install the guard as `/usr/local/sbin/ozotest-zz-guard`, and remove both afterwards. For the user's key, they install the target's `root` public key, `/root/.ssh/id_ed25519.pub`, unless `OZO_ZZ_TARGET_PUBKEY` names another file. The unit tests in `tests/unit/source-guard.bats` test the same guard with stubs.
 
-The package test builds this tree's RPM and the 1.0.0 RPM, installs 1.0.0, upgrades it, removes it and installs it fresh, checking that operators' changes are kept. It builds the new RPM in a scratch tree with a group-writable default ACL (access control list), as the build hosts have, and checks that the documentation and licence directories still come out mode 0755. It installs a real package, so run it as `root` only on a disposable Enterprise Linux machine with ZFS and `setfacl` (from the `acl` package) installed. It also needs an extracted copy of the `v1.0.0` tag on that machine. From a git clone, this copies one to `/var/tmp` on the test machine over SSH. On Windows, keep `core.autocrlf=false` as shown, or Git gives the files CRLF line endings, which `rpmbuild` and `bash` reject:
+The package test builds this tree's RPM and the 1.0.0 RPM, installs 1.0.0, upgrades it, removes it and installs it fresh, checking that operators' changes are kept. It builds the new RPM in a scratch tree with a group-writable default ACL (access control list), as the build hosts have, and checks that the documentation and licence directories still come out mode 0755. It builds the new RPM with `ozo-rpmbuild.py`, the One Zero One build script, which lives in the maintainer's private OZO-RPMBuild repository; set `OZO_RPMBUILD_PY` to its path, or the test fails. It installs a real package, so run it as `root` only on a disposable Enterprise Linux machine with ZFS, Python 3, `git` and `setfacl` (from the `acl` package) installed. It also needs an extracted copy of the `v1.0.0` tag on that machine. From a git clone, this copies one to `/var/tmp` on the test machine over SSH. On Windows, keep `core.autocrlf=false` as shown, or Git gives the files CRLF line endings, which `rpmbuild` and `bash` reject:
 
 ```bash
 git -c core.autocrlf=false archive --prefix=ozotest-zz-v1.0.0/ v1.0.0 | ssh root@test-host.example.com 'tar -C /var/tmp -xf -'
@@ -396,13 +396,13 @@ git -c core.autocrlf=false archive --prefix=ozotest-zz-v1.0.0/ v1.0.0 | ssh root
 Then, on the test machine, from the root of this tree:
 
 ```bash
-OZO_ZZ_PACKAGE_TEST=1 bash tests/package/install-upgrade-remove.sh /var/tmp/ozotest-zz-v1.0.0
+OZO_ZZ_PACKAGE_TEST=1 OZO_RPMBUILD_PY=/path/to/OZO-RPMBuild/ozo-rpmbuild.py bash tests/package/install-upgrade-remove.sh /var/tmp/ozotest-zz-v1.0.0
 ```
 
-To build an unsigned test RPM in a scratch tree on an Enterprise Linux machine, without touching `/srv/rpmbuild` or needing the signing key, set two variables that the build hosts leave unset:
+The RPMs are built by `ozo-rpmbuild.py`, which reads this repository's `ozo-rpmbuild.json` (the files that go into the source tarball, and the rpmlint filters). To build an unsigned test RPM in a scratch tree on an Enterprise Linux machine, without touching the build tree or needing the signing key:
 
 ```bash
-OZO_RPMBUILD_TOPDIR=/var/tmp/rpmbuild-test OZO_RPMBUILD_NOSIGN=1 bash ozo-rpmbuild.sh
+python3 /path/to/OZO-RPMBuild/ozo-rpmbuild.py --clone-dir . --topdir /var/tmp/rpmbuild-test --no-sign
 ```
 
 ## Notes

@@ -29,7 +29,7 @@ Approved plans are kept in [plans/](plans/), named
 - [../ozo-znap-and-zhip.spec](../ozo-znap-and-zhip.spec): RPM spec; an identical copy lives in the `OZO-RPMBuild` repo under `SPECS/`.
 - [../ozo-znap-and-zhip-host.conf.example](../ozo-znap-and-zhip-host.conf.example): per-source job template.
 - [../ozo-znap-and-zhip](../ozo-znap-and-zhip): the `/etc/cron.d` file.
-- [../ozo-rpmbuild.sh](../ozo-rpmbuild.sh): packs the tarball, lints, builds and signs the RPM on a build host.
+- [../ozo-rpmbuild.json](../ozo-rpmbuild.json): the files for the source tarball and the rpmlint filters, read by the central `ozo-rpmbuild.py` in OZO-RPMBuild, which builds and signs the RPM (since 2026-12-21; this repo's `ozo-rpmbuild.sh` is gone).
 - [../LICENSE](../LICENSE): GNU GPL version 2.
 
 ## Contributors

@@ -16,7 +16,10 @@
 # ozo-znap-and-zhip is installed or any of its files are already present.
 #
 # Usage, from the root of this tree on the test machine:
-#   OZO_ZZ_PACKAGE_TEST=1 bash tests/package/install-upgrade-remove.sh <v1.0.0 tree>
+#   OZO_ZZ_PACKAGE_TEST=1 OZO_RPMBUILD_PY=/path/to/OZO-RPMBuild/ozo-rpmbuild.py \
+#       bash tests/package/install-upgrade-remove.sh <v1.0.0 tree>
+# OZO_RPMBUILD_PY (required) is the path of the central build script,
+# ozo-rpmbuild.py, in a clone of OZO-RPMBuild; it builds the new package.
 # Make the v1.0.0 tree from a git checkout on the workstation, for example:
 #   git -c core.autocrlf=false archive --prefix=ozotest-zz-v1.0.0/ v1.0.0 \
 #       | ssh ozo-lab-alma10 'tar -C /var/tmp -xf -'
@@ -67,6 +70,7 @@ cleanup() {
 # Preconditions
 [[ "${OZO_ZZ_PACKAGE_TEST:-}" == "1" ]] || die "set OZO_ZZ_PACKAGE_TEST=1 to run the package test (it installs and removes a package)"
 [[ "$(id -u)" == "0" ]] || die "the package test must run as root"
+[[ -n "${OZO_RPMBUILD_PY:-}" && -f "${OZO_RPMBUILD_PY}" ]] || die "set OZO_RPMBUILD_PY to the path of ozo-rpmbuild.py in a clone of OZO-RPMBuild (got '${OZO_RPMBUILD_PY:-}')"
 OLDTREE="${1:-}"
 [[ -n "${OLDTREE}" && -f "${OLDTREE}/${NAME}.spec" ]] || die "usage: ${0} <extracted v1.0.0 tree>"
 grep -q $'\r' "${OLDTREE}/${NAME}.spec" && die "${OLDTREE} has CRLF line endings; export it with git -c core.autocrlf=false archive"
@@ -79,15 +83,15 @@ done
 trap cleanup EXIT
 mkdir -p -- "${WORKDIR}"
 
-# Build the new package with the real build script (unsigned, in scratch), in
+# Build the new package with the real build script (the central ozo-rpmbuild.py, unsigned, in scratch), in
 # a tree with a group-writable default ACL like the build hosts' /srv/rpmbuild
 mkdir -p -- "${WORKDIR}/newtop"
 setfacl -d -m u::rwx,g::rwx,o::rx -- "${WORKDIR}/newtop" || die "setfacl on the new package's build tree (is the acl package installed?)"
-if OZO_RPMBUILD_TOPDIR="${WORKDIR}/newtop" OZO_RPMBUILD_NOSIGN=1 bash "${HERE}/ozo-rpmbuild.sh" > "${WORKDIR}/build.log" 2>&1; then
-    echo "PASS ozo-rpmbuild.sh builds the new package"
+if python3 "${OZO_RPMBUILD_PY}" --clone-dir "${HERE}" --topdir "${WORKDIR}/newtop" --no-sign > "${WORKDIR}/build.log" 2>&1; then
+    echo "PASS ozo-rpmbuild.py builds the new package"
 else
     cat "${WORKDIR}/build.log"
-    die "ozo-rpmbuild.sh builds the new package"
+    die "ozo-rpmbuild.py builds the new package"
 fi
 NEWRPM="$(find "${WORKDIR}/newtop/RPMS/noarch" -name "${NAME}-*.noarch.rpm" | head -n 1)"
 NEWVERSION="$(rpm -qp --qf '%{VERSION}' "${NEWRPM}")"
